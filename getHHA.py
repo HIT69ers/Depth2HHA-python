@@ -11,8 +11,8 @@ from utils.getCameraParam import *
 must use 'COLOR_BGR2GRAY' here, or you will get a different gray-value with what MATLAB gets.
 '''
 def getImage(root='demo'):
-    D = cv2.imread(os.path.join(root, '0.png'), cv2.COLOR_BGR2GRAY)/10000
-    RD = cv2.imread(os.path.join(root, '0_raw.png'), cv2.COLOR_BGR2GRAY)/10000
+    D = cv2.imread(os.path.join(root, '0000.png'), cv2.COLOR_BGR2GRAY)/10000
+    RD = cv2.imread(os.path.join(root, '0000.png'), cv2.COLOR_BGR2GRAY)/10000
     return D, RD
 
 
@@ -22,7 +22,7 @@ D: Depth image, the unit of each element in it is "meter"
 RD: Raw depth image, the unit of each element in it is "meter"
 '''
 def getHHA(C, D, RD):
-    missingMask = (RD == 0);
+    missingMask = (RD == 0)
     pc, N, yDir, h, pcRot, NRot = processDepthImage(D * 100, missingMask, C);
 
     tmp = np.multiply(N, yDir)
@@ -41,10 +41,16 @@ def getHHA(C, D, RD):
     pc[:,:,2] = np.maximum(pc[:,:,2], 100)
     I = np.zeros(pc.shape)
 
-    # opencv-python save the picture in BGR order.
-    I[:,:,2] = 31000/pc[:,:,2]
-    I[:,:,1] = h
-    I[:,:,0] = (angle + 128-90)
+    # NYU Depth V2
+    # # opencv-python save the picture in BGR order.
+    # I[:,:,2] = 31000/pc[:,:,2]
+    # I[:,:,1] = h
+    # I[:,:,0] = (angle + 128-90)
+
+    # Cityscapes
+    I[:,:,2] = 20000/pc[:, :, 2]*6 # 31000/pc[:,:,2]
+    I[:,:,1] = h/20       # height for cityscapes
+    I[:,:,0] = (angle + 128-90) + 10
 
     # print(np.isnan(angle))
 
@@ -60,13 +66,15 @@ def getHHA(C, D, RD):
     return HHA
 
 if __name__ == "__main__":
-    D, RD = getImage()
+    D, RD = getImage(root='/home/sunyuhang/WorkSpace/cityscapes/Depth')
     camera_matrix = getCameraParam('color')
     print('max gray value: ', np.max(D))        # make sure that the image is in 'meter'
+    D = np.minimum(D, 100)
+    RD = np.minimum(RD, 100)
     hha = getHHA(camera_matrix, D, RD)
     hha_complete = getHHA(camera_matrix, D, D)
-    cv2.imwrite('demo/hha.png', hha)
-    cv2.imwrite('demo/hha_complete.png', hha_complete)
+    cv2.imwrite('./hha.png', hha)
+    cv2.imwrite('./hha_complete.png', hha_complete)
     
     
     ''' multi-peocessing example '''

@@ -7,10 +7,10 @@ colOrZ: color or depth
 '''
 def getCameraParam(colorOrZ='color'):
     if colorOrZ == 'color':
-        fx_rgb = 5.1885790117450188e+02
-        fy_rgb = 5.1946961112127485e+02
-        cx_rgb = 3.2558244941119034e+02
-        cy_rgb = 2.5373616633400465e+02
+        fx_rgb = 2262.52
+        fy_rgb = 2265.3017905988554
+        cx_rgb = 1096.98
+        cy_rgb = 513.137
         C = np.array([[fx_rgb, 0, cx_rgb], [0, fy_rgb, cy_rgb], [0, 0, 1]])
     else:
         fx_d = 5.8262448167737955e+02
