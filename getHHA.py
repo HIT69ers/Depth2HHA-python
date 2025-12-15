@@ -66,7 +66,7 @@ def getHHA(C, D, RD):
     return HHA
 
 if __name__ == "__main__":
-    D, RD = getImage(root='/home/sunyuhang/WorkSpace/cityscapes/Depth')
+    D, RD = getImage()
     camera_matrix = getCameraParam('color')
     print('max gray value: ', np.max(D))        # make sure that the image is in 'meter'
     D = np.minimum(D, 100)
